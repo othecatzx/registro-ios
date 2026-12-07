@@ -37,11 +37,11 @@ function renderCard() {
   const h=bottom-top, cx=472;
   ctx.beginPath();ctx.arc(cx,top+h*.23,h*.23,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.ellipse(cx,bottom,h*.45,h*.48,0,Math.PI,2*Math.PI);ctx.closePath();ctx.fill();
-  text('REGISTRO PESSOAL',505,baseline,35,'#101a33','400',460);
+  text('ALUNO',505,baseline,35,'#101a33','400',460);
   text($('name').value.toUpperCase(),370,250,36);
   text($('group').value.toUpperCase(),370,305,34);
   text('RA: '+$('ra').value,370,360,34);
-  text('VALIDADE ORIGINAL: 12/2024',370,415,30);
+  text('VALIDADE: 09/2027',370,415,30);
   if(logo.complete && logo.naturalWidth){
     const scale=Math.min(400/logo.naturalWidth,140/logo.naturalHeight);
     const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
@@ -51,7 +51,6 @@ function renderCard() {
 ctx.drawImage(logo, 975-w, 485+(125-h)/2+20, w, h);
     ctx.restore();
   }else text('Faculdade Impacta',390,550,39,'#101a33','700');
-  text('MODELO NÃO OFICIAL — SEM VALIDADE',30,638,28,'#101a33','700',940);
   ctx.restore();
   ctx.save();ctx.strokeStyle='#a9b4ae';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(1,1,998,658,29);ctx.stroke();

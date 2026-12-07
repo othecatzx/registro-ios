@@ -18,10 +18,10 @@
       x.save();x.beginPath();x.rect(0,545,1000,115);x.clip();
       x.drawImage(green,(1000-green.width*scale)/2,545+(115-green.height*scale)/2,green.width*scale,green.height*scale);x.restore();
     }
-    x.textAlign='center';x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('REGISTRO PESSOAL',500,65);
+    x.textAlign='center';x.fillStyle='#fff';x.font='bold 40px Arial';x.fillText('ALUNO',500,65);
     x.font='26px Arial';x.fillText('QR Code',500,110);
     x.fillStyle='#101a33';x.font='bold 28px Arial';x.fillText('FACULDADE IMPACTA (FIT)',500,185);
-    x.font='24px Arial';x.fillText('QR Code informativo — sem validação institucional.',500,230);
+    x.font='24px Arial';x.fillText('Escaneie o QR Code para verificar atualização.',500,230);
 const dataAtual = new Date().toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
@@ -29,7 +29,6 @@ const dataAtual = new Date().toLocaleDateString('pt-BR', {
 });
 
 x.font = 'bold 27px Arial';
-x.fillText('MODELO NÃO OFICIAL — SEM VALIDADE',500,610);
     x.restore();
 
     try {
