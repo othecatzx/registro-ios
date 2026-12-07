@@ -8,7 +8,7 @@
  [front,back].forEach(canvas=>{const page=document.createElement('div');page.className='mobile-page';page.append(canvas);track.append(page);});
  stage.append(track);preview.prepend(stage);
  const qrLabel=preview.querySelector('label[for="qrText"]');qrLabel.textContent='Conteúdo do QR Code pessoal (texto livre)';editor.append(qrLabel,fields[3]);
- const qrHelp=document.createElement('small');qrHelp.textContent='Escolha o texto que deseja incluir no QR informativo. O código sempre identifica o registro como não oficial.';editor.append(qrHelp);
+ const qrHelp=document.createElement('small');qrHelp.textContent='Escolha o texto que deseja incluir no QR informativo.';editor.append(qrHelp);
  const qrPreview=document.createElement('canvas');qrPreview.width=200;qrPreview.height=200;qrPreview.style.cssText='width:140px;height:140px;margin:12px auto;background:white';editor.append(qrPreview);
 function updateQRPreview() {
     const holder = document.createElement('div');
@@ -42,13 +42,13 @@ function updateQRPreview() {
  async function setupPin(){const pin=prompt('Crie um PIN de 6 dígitos para proteger a edição.');if(pin===null)return false;if(!/^\d{6}$/.test(pin)){alert('Use exatamente 6 dígitos.');return false;}if(prompt('Confirme o PIN:')!==pin){alert('Os PINs não coincidem.');return false;}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');localStorage.setItem(pinKey,JSON.stringify({salt,hash:await digest(pin,salt)}));return true;}
  let attempts=0,blockedUntil=0;
  function show(n){index=Math.max(0,Math.min(1,n));track.style.transform='translateX(-'+index*50+'%)';Array.from(dots.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));}
- function mode(view){
+ async function mode(view){
    document.body.classList.toggle('view-mode',view);show(0);if(view)window.scrollTo(0,0);
    const plugins=window.Capacitor?.Plugins;
    if(window.Capacitor?.isNativePlatform()){
      const orientation=plugins?.ScreenOrientation, status=plugins?.StatusBar;
-     if(orientation){(view?orientation.lock({orientation:'landscape'}):orientation.unlock()).catch(console.warn);}
-     if(status){(view?status.hide():status.show()).catch(console.warn);}
+     const operations=[]; if(orientation){operations.push((view?orientation.lock({orientation:'landscape'}):orientation.unlock()).catch(console.warn));}
+     if(status){operations.push((view?status.hide():status.show()).catch(console.warn));} await Promise.race([Promise.all(operations),new Promise(resolve=>setTimeout(resolve,800))]);
    }
 
  }
@@ -76,33 +76,31 @@ async function goHome() {
     window.location.replace('./home.html');
 }
 
-try {
-    const stored = JSON.parse(localStorage.getItem(key) || 'null');
-    const params = new URLSearchParams(window.location.search);
-
-    if (stored && Array.isArray(stored.values)) {
-
-        if (params.get('view') !== '1') {
-            goHome();
-        } else {
-            fields.forEach((f, i) => {
-                if (typeof stored.values[i] === 'string') {
-                    f.value = stored.values[i];
-                }
-
-                f.dispatchEvent(new Event('input'));
-            });
-
-            photoData = stored.photo || '';
-            restorePhoto(photoData);
-            mode(true);
-        }
-
+function reveal(){document.documentElement.classList.remove('boot-pending','boot-view');}
+async function initialize(){
+  try {
+    const stored=JSON.parse(localStorage.getItem(key)||'null');
+    const viewing=new URLSearchParams(window.location.search).get('view')==='1';
+    if(stored && Array.isArray(stored.values)){
+      if(!viewing){
+        await goHome();
+        return;
+      }
+      fields.forEach((f,i)=>{
+        if(typeof stored.values[i]==='string') f.value=stored.values[i];
+        f.dispatchEvent(new Event('input'));
+      });
+      photoData=stored.photo||'';
+      await Promise.all([mode(true),Promise.race([restorePhoto(photoData),new Promise(resolve=>setTimeout(resolve,800))])]);
+      renderCard();
     } else {
-        mode(false);
+      await mode(false);
     }
-
-} catch (e) {
-    mode(false);
+  } catch(e){
+    console.warn(e);
+    await mode(false);
+  }
+  reveal();
 }
+initialize();
 })();

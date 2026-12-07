@@ -1,9 +1,21 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="boot-pending">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CARTEIRINHA</title>
+<style>
+html.boot-pending body { visibility:hidden !important; }
+html.boot-pending { background:#f4f4f4; }
+html.boot-pending.boot-view, html.boot-pending.boot-view body { background:#111827; }
+</style>
+<script>
+try {
+ const stored = JSON.parse(localStorage.getItem('registro-pessoal-v2') || 'null');
+ const viewing = new URLSearchParams(location.search).get('view') === '1';
+ if (stored && Array.isArray(stored.values) && viewing) document.documentElement.classList.add('boot-view');
+} catch(e) {}
+</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/mobile.css">
 <meta name="apple-mobile-web-app-capable" content="yes">
