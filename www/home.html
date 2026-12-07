@@ -32,7 +32,7 @@ function refreshProfile(){try{const data=JSON.parse(localStorage.getItem('regist
 refreshProfile();window.addEventListener('pageshow',refreshProfile);window.addEventListener('storage',refreshProfile);
 const items=[['Carteirinha digital','card','#910d3e'],['QR Code','qr','#161ba4'],['Cadastro','person','#e8b900'],['Minha foto','camera','#fa4b0b'],['Ofertas','gift','#159b9f'],['Notificações','bell','#19774b'],['Sobre','globe','#006b80']];
 const ico=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
-function details(label){if(label==='Carteirinha digital'){window.location.href='./index.html';return;}document.getElementById('heading').textContent=label;document.getElementById('info').showModal();}
+function details(label){if(label==='Carteirinha digital'){window.location.href='./index.html?view=1';return;}document.getElementById('heading').textContent=label;document.getElementById('info').showModal();}
 for(const [label,id,color] of items){const b=document.createElement('button');b.className='tile';b.style.background=color;b.innerHTML=ico(id)+'<span>'+label+'</span>';b.onclick=()=>details(label);document.getElementById('tiles').append(b);}
 for(const [label,id] of [['Início','home'],['Carteirinha digital','card'],['Ofertas','gift'],['QR Code','qr']]){const b=document.createElement('button');b.innerHTML=ico(id)+'<span>'+label+'</span>';b.onclick=()=>id==='home'?window.scrollTo(0,0):details(label);document.getElementById('nav').append(b);}
 </script></body></html>
