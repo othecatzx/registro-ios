@@ -30,7 +30,12 @@ x.fillText(`QR Code expira em ${dataAtual} às 23:59`, 500, 605);
 
     try {
       const holder=document.createElement('div');
-      const qr=new QRCode(holder,{text:'Registro pessoal nao oficial. '+(input.value.trim()||'Sem informacao adicional.'),width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+      const qr = new QRCode(holder, {
+    text: input.value.trim(),
+    width: 240,
+    height: 240,
+    correctLevel: QRCode.CorrectLevel.M
+});
       const source=holder.querySelector('canvas');
       if(!source) throw new Error('Canvas QR indisponível');
       x.fillStyle='#fff';x.fillRect(350,255,300,280);
