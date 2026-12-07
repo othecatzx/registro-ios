@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Carteirinha</string>
+    <string name="title_activity_main">Carteirinha</string>
+    <string name="package_name">com.rigato.registropessoal</string>
+    <string name="custom_url_scheme">com.rigato.registropessoal</string>
+</resources>
