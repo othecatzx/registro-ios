@@ -1,0 +1,159 @@
+
+/* ========================================
+   VARIÁVEIS GLOBAIS
+======================================== */
+
+:root {
+    --primary: #182c4c;
+    --text: #17243b;
+    --background: #eef2f6;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --muted: #526176;
+}
+
+/* ========================================
+   CONFIGURAÇÕES GERAIS
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: system-ui, sans-serif;
+    font-size: 16px;
+}
+
+main {
+    max-width: 1080px;
+    margin: auto;
+    padding: 28px 16px;
+}
+
+h1 {
+    font-size: 25px;
+    margin: 0 0 6px;
+}
+
+h2 {
+    font-size: 18px;
+    margin: 0 0 18px;
+}
+
+p {
+    line-height: 1.5;
+}
+
+/* ========================================
+   LAYOUT
+======================================== */
+
+.container {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 5px 24px #17243b12;
+}
+
+/* ========================================
+   FORMULÁRIO
+======================================== */
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    margin: 14px 0 5px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--primary);
+}
+
+small {
+    display: block;
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+/* ========================================
+   BOTÕES
+======================================== */
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+button {
+    border: 0;
+    background: var(--primary);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+button.secondary {
+    background: #e2e8f0;
+    color: var(--primary);
+}
+
+/* ========================================
+   CARTEIRINHA
+======================================== */
+
+canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
+
+@media (max-width: 760px) {
+
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    main {
+        padding: 16px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+}
