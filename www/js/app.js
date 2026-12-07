@@ -41,7 +41,11 @@ function renderCard() {
   text($('name').value.toUpperCase(),370,250,36);
   text($('group').value.toUpperCase(),370,305,34);
   text('RA: '+$('ra').value,370,360,34);
-  text('VALIDADE: 09/2027',370,415,30);
+  const ref = $('refDate').value;
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(ref)) {
+    const [year,month] = ref.split('-');
+    text('VALIDADE: '+month+'/'+year,370,415,30,'#fff','400',590);
+  }
   if(logo.complete && logo.naturalWidth){
     const scale=Math.min(400/logo.naturalWidth,140/logo.naturalHeight);
     const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;
@@ -51,7 +55,7 @@ function renderCard() {
 ctx.drawImage(logo, 975-w, 485+(125-h)/2+20, w, h);
     ctx.restore();
   }else text('Faculdade Impacta',390,550,39,'#101a33','700');
-  ctx.restore();
+    ctx.restore();
   ctx.save();ctx.strokeStyle='#a9b4ae';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect(1,1,998,658,29);ctx.stroke();
   ctx.beginPath();ctx.moveTo(1,485);ctx.lineTo(999,485);ctx.stroke();ctx.restore();
