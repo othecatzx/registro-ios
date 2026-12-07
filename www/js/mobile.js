@@ -10,7 +10,27 @@
  const qrLabel=preview.querySelector('label[for="qrText"]');qrLabel.textContent='Conteúdo do QR Code pessoal (texto livre)';editor.append(qrLabel,fields[3]);
  const qrHelp=document.createElement('small');qrHelp.textContent='Escolha o texto que deseja incluir no QR informativo. O código sempre identifica o registro como não oficial.';editor.append(qrHelp);
  const qrPreview=document.createElement('canvas');qrPreview.width=200;qrPreview.height=200;qrPreview.style.cssText='width:140px;height:140px;margin:12px auto;background:white';editor.append(qrPreview);
- function updateQRPreview(){const holder=document.createElement('div');try{new QRCode(holder,{text:'Registro pessoal nao oficial. '+(fields[3].value.trim()||'Sem informacao adicional.'),width:168,height:168,correctLevel:QRCode.CorrectLevel.M});const src=holder.querySelector('canvas');const g=qrPreview.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,200,200);if(src)g.drawImage(src,16,16,168,168);}catch(e){console.warn(e);}}
+function updateQRPreview() {
+    const holder = document.createElement('div');
+    try {
+        new QRCode(holder, {
+            text: fields[3].value.trim(),
+            width: 168,
+            height: 168,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+
+        const src = holder.querySelector('canvas');
+        const g = qrPreview.getContext('2d');
+
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, 200, 200);
+
+        if (src) g.drawImage(src, 16, 16, 168, 168);
+    } catch (e) {
+        console.warn(e);
+    }
+}
  fields[3].addEventListener('input',updateQRPreview);updateQRPreview();
  const save=document.createElement('button');save.type='button';save.textContent='Salvar e visualizar';editor.append(save);
  const dots=document.createElement('div');dots.className='page-dots';dots.innerHTML='<button aria-label="Frente"></button><button aria-label="Verso"></button>';stage.after(dots);
