@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Registro acadêmico pessoal</title>
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/mobile.css"><style>html:not(.ready) main{visibility:hidden}</style><script>document.addEventListener("DOMContentLoaded",()=>document.documentElement.classList.add("ready"),{once:true});</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="js/app.js" defer></script>
@@ -14,6 +14,11 @@
 <script src="js/mobile.js" defer></script>
 </head>
 <body>
+<section id="homeScreen" hidden>
+<header class="home-header">Início</header>
+<div class="home-content"><div class="home-brand">Registro Pessoal<small>Aplicativo demonstrativo · não oficial</small></div><div class="home-profile" id="homeName"></div>
+<div class="home-tiles"><button id="homeCard">▣<br>Carteirinha digital</button><button id="homeQr">▦<br>QR Code pessoal</button><button id="homeSettings">⚙<br>Configurações</button><button id="homePhoto">▧<br>Minha foto</button></div></div>
+</section>
 <main>
 <header><h1>Registro acadêmico pessoal</h1></header>
 <section class="container">

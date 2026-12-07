@@ -25,14 +25,28 @@
  async function unlock(){if(Date.now()<blockedUntil){alert('Muitas tentativas. Aguarde 30 segundos.');return false;}const record=JSON.parse(localStorage.getItem(pinKey)||'null');if(!record)return setupPin();const pin=prompt('Digite o PIN das configurações:');if(pin===null)return false;if(await digest(pin,record.salt)!==record.hash){if(++attempts>=5){blockedUntil=Date.now()+30000;attempts=0;}alert('PIN incorreto.');return false;}attempts=0;return true;}
  function show(n){index=Math.max(0,Math.min(1,n));track.style.transform='translateX(-'+index*50+'%)';Array.from(dots.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));}
  function mode(view){
-   document.body.classList.toggle('view-mode',view);show(0);if(view)window.scrollTo(0,0);
+   document.body.classList.remove('home-mode');document.getElementById('homeScreen').hidden=true;document.body.classList.toggle('view-mode',view);show(0);if(view)window.scrollTo(0,0);
    const plugins=window.Capacitor?.Plugins;
    if(window.Capacitor?.isNativePlatform()){
      const orientation=plugins?.ScreenOrientation, status=plugins?.StatusBar;
-     if(orientation){(view?orientation.lock({orientation:'landscape'}):orientation.unlock()).catch(console.warn);}
+     if(orientation){(view?orientation.lock({orientation:'landscape'}):orientation.lock({orientation:'portrait'})).catch(console.warn);}
      if(status){(view?status.hide():status.show()).catch(console.warn);}
    }
  }
+ function hasSaved(){try{return Array.isArray(JSON.parse(localStorage.getItem(key)||'null')?.values);}catch(e){return false;}}
+ function homeMode(){mode(false);document.getElementById('homeName').textContent=fields[0].value.trim().toUpperCase();document.body.classList.add('home-mode');document.getElementById('homeScreen').hidden=false;}
+ function openCard(side=0){if(!hasSaved()){mode(false);return;}mode(true);show(side);}
+ async function openSettings(focusPhoto=false){try{if(!hasSaved()||await unlock()){mode(false);if(focusPhoto)photoInput.scrollIntoView({block:'center'});}}catch(e){console.warn(e);}}
+ document.getElementById('homeCard').onclick=()=>openCard();
+ document.getElementById('homeQr').onclick=()=>openCard(1);
+ document.getElementById('homeSettings').onclick=()=>openSettings();
+ document.getElementById('homePhoto').onclick=()=>openSettings(true);
+ const homeBack=document.createElement('button');homeBack.className='home-back';homeBack.textContent='Início';homeBack.onclick=homeMode;main.append(homeBack);
+ let wasInactive=false;
+ const resume=active=>{if(!active){wasInactive=true;return;}if(wasInactive&&hasSaved()&&document.body.classList.contains('view-mode'))homeMode();wasInactive=false;};
+ const appPlugin=window.Capacitor?.Plugins?.App;
+ if(appPlugin?.addListener)appPlugin.addListener('appStateChange',({isActive})=>resume(isActive)).catch(console.warn);
+ document.addEventListener('visibilitychange',()=>resume(!document.hidden));
  function restorePhoto(data){return new Promise(resolve=>{if(!data)return resolve();const img=new Image();img.onload=()=>{photo=img;renderCard();resolve();};img.onerror=resolve;img.src=data;});}
  photoInput.addEventListener('change',()=>{const file=photoInput.files[0];if(!file)return;pending=new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.85);resolve();};img.onerror=resolve;img.src=reader.result;};reader.onerror=resolve;reader.readAsDataURL(file);});});
  save.onclick=async()=>{await pending;try{if(!localStorage.getItem(pinKey)&&!await setupPin())return;localStorage.setItem(key,JSON.stringify({values:fields.map(f=>f.value),photo:photoData}));}catch(e){alert('Não foi possível salvar localmente. Tente uma foto menor.');return;}mode(true);};
@@ -42,5 +56,5 @@
  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-startX;const limited=(index===0&&dx>0||index===1&&dx<0)?dx*.18:dx;track.style.transform='translateX(calc(-'+index*50+'% + '+limited+'px))';});
  stage.addEventListener('pointerup',e=>{if(!drag)return;drag=false;track.style.transition='';const dx=e.clientX-startX,dy=e.clientY-startY;show(index+(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)?(dx<0?1:-1):0));});
  stage.addEventListener('pointercancel',()=>{drag=false;track.style.transition='';show(index);});
- try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored&&Array.isArray(stored.values)){fields.forEach((f,i)=>{if(typeof stored.values[i]==='string')f.value=stored.values[i];f.dispatchEvent(new Event('input'));});photoData=stored.photo||'';restorePhoto(photoData);mode(true);}else mode(false);}catch(e){mode(false);}
+ try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored&&Array.isArray(stored.values)){fields.forEach((f,i)=>{if(typeof stored.values[i]==='string')f.value=stored.values[i];f.dispatchEvent(new Event('input'));});photoData=stored.photo||'';restorePhoto(photoData);homeMode();}else mode(false);}catch(e){mode(false);}finally{document.documentElement.classList.add('ready');}
 })();
