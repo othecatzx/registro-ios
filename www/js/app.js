@@ -38,6 +38,7 @@ function renderCard() {
   ctx.beginPath();ctx.arc(cx,top+h*.23,h*.23,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.ellipse(cx,bottom,h*.45,h*.48,0,Math.PI,2*Math.PI);ctx.closePath();ctx.fill();
   text('ALUNO',505,baseline,35,'#101a33','400',460);
+  
   text($('name').value.toUpperCase(),370,250,36);
   text($('group').value.toUpperCase(),370,305,34);
   text('RA: '+$('ra').value,370,360,34);
