@@ -1,0 +1,37 @@
+(() => {
+ const editor=document.querySelector('.container > .panel');if(!editor)return;
+ const section=document.createElement('section');section.id='personalProfile';
+ section.style.cssText='margin:20px 0;padding-top:14px;border-top:1px solid #ccc';
+ section.innerHTML='<h2>Dados pessoais complementares</h2><small>Registro pessoal autodeclarado. Dados privados deste aparelho, não enviados por QR Code.</small><label for="personalCpf">CPF</label><input id="personalCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"><label for="personalRg">RG</label><input id="personalRg" maxlength="20" placeholder="00.000.000-0" autocomplete="off"><label for="personalBirth">Data de nascimento</label><input id="personalBirth" type="date"><label for="personalCourse">Curso / série</label><input id="personalCourse" maxlength="120"><label for="personalShift">Turno</label><select id="personalShift"><option value="">Selecione</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Integral</option><option>EAD</option></select><p id="personalStatus" role="status"></p>';
+ const save=document.getElementById('saveRegistration');editor.insertBefore(section,save||null);
+ if(save&&window.syncPersonalCloud){
+  const label=document.createElement('label');label.innerHTML='<input id="privateCloudOptIn" type="checkbox" style="width:auto"> Salvar também uma cópia privada de nome, curso, turno e ano de nascimento no Supabase. CPF e RG ficam neste aparelho.';
+  section.insertBefore(label,document.getElementById('personalStatus'));
+  document.getElementById('privateCloudOptIn').checked=localStorage.getItem('private-cloud-opt-in')==='1';
+ }
+ const ids=['personalCpf','personalRg','personalBirth','personalCourse','personalShift'], get=id=>document.getElementById(id);
+ const status=msg=>get('personalStatus').textContent=msg;
+ const cpf=get('personalCpf');
+ cpf.addEventListener('input',()=>{const d=cpf.value.replace(/\D/g,'').slice(0,11);cpf.value=d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3})(\d)/,'$1.$2').replace(/(\.\d{3})(\d{1,2})$/,'$1-$2');});
+ function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('registro-privado-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('profile');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+ async function getValue(k){const db=await openDB();try{return await new Promise((resolve,reject)=>{const r=db.transaction('profile').objectStore('profile').get(k);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}finally{db.close();}}
+ async function putValue(k,v){const db=await openDB();try{await new Promise((resolve,reject)=>{const tx=db.transaction('profile','readwrite');tx.objectStore('profile').put(v,k);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}finally{db.close();}}
+ let keyPromise;
+ function getKey(){if(!keyPromise)keyPromise=(async()=>{let key=await getValue('key');if(!key){key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await putValue('key',key);}return key;})();return keyPromise;}
+ let ready=false;
+ const loading=(async()=>{try{const saved=await getValue('data');if(saved){const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:saved.iv},await getKey(),saved.cipher);const data=JSON.parse(new TextDecoder().decode(plain));ids.forEach(id=>{get(id).value=data[id]||'';});}else if(localStorage.getItem('registro-perfil-privado-v1'))status('Existe um cadastro antigo protegido por senha. Preencha os campos novamente; o registro antigo será preservado.');ready=true;}catch(e){status('Não foi possível abrir os dados locais.');}})();
+ window.savePrivateProfile=async()=>{await loading;if(!ready)throw new Error('Dados locais indisponíveis');const data=Object.fromEntries(ids.map(id=>[id,get(id).value]));const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await getKey(),new TextEncoder().encode(JSON.stringify(data)));await putValue('data',{iv,cipher});status('Dados salvos neste aparelho.');
+  const enabled=get('privateCloudOptIn')?.checked===true;
+  if(!enabled){localStorage.removeItem('private-cloud-opt-in');return;}
+  localStorage.setItem('private-cloud-opt-in','1');
+  try{
+   const nome=(get('name')?.value||'').trim();if(!nome)throw new Error('Nome não informado.');
+   const profile={nome,curso_informado:data.personalCourse.trim()||null,turno:data.personalShift||null,ano_nascimento:data.personalBirth?Number(data.personalBirth.slice(0,4)):null};
+   const loadSession=async()=>{const s=await getValue('cloud-session');if(!s)return null;return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:s.iv},await getKey(),s.cipher)));};
+   const saveSession=async session=>{const iv=crypto.getRandomValues(new Uint8Array(12));const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},await getKey(),new TextEncoder().encode(JSON.stringify(session)));await putValue('cloud-session',{iv,cipher});};
+   const work=()=>window.syncPersonalCloud({profile,loadSession,saveSession});
+   if(navigator.locks)await navigator.locks.request('registro-cloud-sync',work);else await work();
+   status('Cópia privada sincronizada.');localStorage.setItem('private-cloud-status','Cópia privada sincronizada.');
+  }catch(e){const msg='Dados salvos localmente. Cópia privada não enviada: '+e.message;status(msg);localStorage.setItem('private-cloud-status',msg);alert(msg);}
+ };
+})();

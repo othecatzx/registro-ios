@@ -23,11 +23,10 @@
     x.fillStyle='#101a33';x.font='bold 28px Arial';x.fillText('FACULDADE IMPACTA (FIT)',500,185);
     x.font='24px Arial';x.fillText('Escaneie o QR Code para verificar atualizações.',500,230);
 const dataAtual = new Date().toLocaleDateString('pt-BR');
-
-
 x.font = 'bold 27px Arial';
 x.fillText(`QR Code expira em ${dataAtual} às 23:59`, 500, 605);
 
+    if(!window.personalConsulta?.valid(input.value)){x.fillStyle='#475569';x.font='24px Arial';x.fillText('Compartilhamento não disponível',500,380);x.restore();return;}
     try {
       const holder=document.createElement('div');
       const qr = new QRCode(holder, {

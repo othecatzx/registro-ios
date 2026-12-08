@@ -7,9 +7,8 @@
  const track=document.createElement('div');track.className='mobile-track';
  [front,back].forEach(canvas=>{const page=document.createElement('div');page.className='mobile-page';page.append(canvas);track.append(page);});
  stage.append(track);preview.prepend(stage);
- const qrLabel=preview.querySelector('label[for="qrText"]');qrLabel.textContent='Conteúdo do QR Code pessoal (texto livre)';editor.append(qrLabel,fields[3]);
- const qrHelp=document.createElement('small');qrHelp.textContent='Escolha o texto que deseja incluir no QR informativo.';editor.append(qrHelp);
- const qrPreview=document.createElement('canvas');qrPreview.width=200;qrPreview.height=200;qrPreview.style.cssText='width:140px;height:140px;margin:12px auto;background:white';editor.append(qrPreview);
+ const qrLabel=preview.querySelector('label[for="qrText"]');qrLabel.hidden=true;fields[3].type='hidden';fields[3].value='Registro pessoal não oficial — não comprova vínculo estudantil.';fields[3].dispatchEvent(new Event('input'));
+ const qrPreview=document.createElement('canvas');qrPreview.width=200;qrPreview.height=200;qrPreview.style.cssText='width:140px;height:140px;margin:12px auto;background:white';qrPreview.hidden=true;editor.append(qrPreview);
 function updateQRPreview() {
     const holder = document.createElement('div');
     try {
@@ -32,7 +31,7 @@ function updateQRPreview() {
     }
 }
  fields[3].addEventListener('input',updateQRPreview);updateQRPreview();
- const save=document.createElement('button');save.type='button';save.textContent='Salvar e visualizar';editor.append(save);
+ const save=document.createElement('button');save.type='button';save.id='saveRegistration';save.textContent='Salvar';editor.append(save);
  const dots=document.createElement('div');dots.className='page-dots';dots.innerHTML='<button aria-label="Frente"></button><button aria-label="Verso"></button>';stage.after(dots);
  const hint=document.createElement('p');hint.className='rotate-hint';hint.textContent='Gire o celular para visualizar na horizontal';main.append(hint);
  let index=0,startX=0,startY=0,drag=false,photoData='',pending=Promise.resolve();
@@ -54,7 +53,7 @@ function updateQRPreview() {
  }
  function restorePhoto(data){return new Promise(resolve=>{if(!data)return resolve();const img=new Image();img.onload=()=>{photo=img;renderCard();resolve();};img.onerror=resolve;img.src=data;});}
  photoInput.addEventListener('change',()=>{const file=photoInput.files[0];if(!file)return;pending=new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,900/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.85);resolve();};img.onerror=resolve;img.src=reader.result;};reader.onerror=resolve;reader.readAsDataURL(file);});});
- save.onclick=async()=>{await pending;try{if(!localStorage.getItem(pinKey)&&!await setupPin())return;localStorage.setItem(key,JSON.stringify({values:fields.map(f=>f.value),photo:photoData}));}catch(e){alert('Não foi possível salvar localmente. Tente uma foto menor.');return;}mode(true);};
+ save.onclick=async()=>{if(save.disabled)return;save.disabled=true;await pending;try{const link=window.savePrivateProfile?await window.savePrivateProfile(photoData):'';fields[3].value=link||'';fields[3].dispatchEvent(new Event('input'));localStorage.setItem(key,JSON.stringify({values:fields.map(f=>f.value),photo:photoData}));}catch(e){alert('Não foi possível salvar localmente. Confira os dados e tente novamente.');save.disabled=false;return;}save.disabled=false;mode(true);};
  dots.children[0].onclick=()=>show(0);dots.children[1].onclick=()=>show(1);
  stage.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY;drag=true;stage.setPointerCapture(e.pointerId);track.style.transition='none';});
  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-startX;const limited=(index===0&&dx>0||index===1&&dx<0)?dx*.18:dx;track.style.transform='translateX(calc(-'+index*50+'% + '+limited+'px))';});
@@ -81,17 +80,19 @@ async function initialize(){
   try {
     const stored=JSON.parse(localStorage.getItem(key)||'null');
     const viewing=new URLSearchParams(window.location.search).get('view')==='1';
+    const editing=new URLSearchParams(window.location.search).get('edit')==='1';
     if(stored && Array.isArray(stored.values)){
-      if(!viewing){
+      if(!viewing&&!editing){
         await goHome();
         return;
       }
       fields.forEach((f,i)=>{
-        if(typeof stored.values[i]==='string') f.value=stored.values[i];
+        if(i!==3&&typeof stored.values[i]==='string') f.value=stored.values[i];
+        if(i===3)f.value=window.personalConsulta?.valid(stored.values[3])?stored.values[3]:'';
         f.dispatchEvent(new Event('input'));
       });
       photoData=stored.photo||'';
-      await Promise.all([mode(true),Promise.race([restorePhoto(photoData),new Promise(resolve=>setTimeout(resolve,800))])]);
+      await Promise.all([mode(!editing),Promise.race([restorePhoto(photoData),new Promise(resolve=>setTimeout(resolve,800))])]);
       renderCard();
     } else {
       await mode(false);

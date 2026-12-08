@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="boot-pending">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CARTEIRINHA</title>
+<style>
+html.boot-pending body { visibility:hidden !important; }
+html.boot-pending { background:#f4f4f4; }
+html.boot-pending.boot-view, html.boot-pending.boot-view body { background:#111827; }
+</style>
+<script>
+try {
+ const stored = JSON.parse(localStorage.getItem('registro-pessoal-v2') || 'null');
+ const viewing = new URLSearchParams(location.search).get('view') === '1';
+ if (stored && Array.isArray(stored.values) && viewing) document.documentElement.classList.add('boot-view');
+} catch(e) {}
+</script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mobile.css">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="js/app.js" defer></script>
+<script src="js/qrcode.min.js" defer></script>
+<script src="js/verso.js" defer></script>
+<script src="js/mobile.js" defer></script>
+<script src="js/personal-cloud.js" defer></script>
+<script src="js/personal-profile.js" defer></script>
+
+
+</head>
+<body>
+<main>
+<header><h1>PERFIL PESSOAL · DEMONSTRAÇÃO</h1></header>
+<section class="container">
+<div class="panel">
+<h2>Dados do registro</h2>
+<label for="name">Nome</label><input id="name" value="Nome" maxlength="40">
+<label for="group">Turma</label><input id="group" value="EAD - DC 2A" maxlength="35">
+<label for="ra">RA / Matrícula</label><input id="ra" value="2401412" maxlength="20">
+<label for="photo">Foto pessoal</label><input id="photo" type="file" accept="image/*">
+<small>Validade original: 12/2024.</small>
+<label for="refDate">Data de validade</label><input id="refDate" type="month">
+<div class="buttons" style="display:none"><button id="save">Baixar frente e verso</button><button id="open" class="secondary">Abrir visualização</button></div>
+</div>
+<div class="panel preview">
+<canvas id="card" width="1000" height="660" aria-label="Registro acadêmico não oficial"></canvas>
+<h3 style="margin-top:24px">Verso — registro pessoal</h3>
+<label for="qrText">Texto informativo do QR Code</label>
+<input id="qrText" maxlength="180" value="">
+<canvas id="cardBack" width="1000" height="660" style="margin-top:14px" aria-label="Verso não oficial"></canvas>
+<button id="saveBack" class="secondary" style="display:none" disabled>Baixar frente e verso PNG</button>
+</div>
+</section>
+</main>
+</body>
+</html>
