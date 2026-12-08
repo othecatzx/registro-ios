@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';img-src 'self' data:;connect-src https://failnjbiafqxkzgcknyl.supabase.co;base-uri 'none';form-action 'none'">
+<title>Consulta de perfil pessoal — demonstração não oficial</title>
+<link rel="stylesheet" href="consulta.css">
+<script src="consulta.js" defer></script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<div class="topbar-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></div>
+<div><h1>Consulta de perfil pessoal</h1><p>Projeto demonstrativo independente — não oficial</p></div>
+</div></header>
+<main class="container">
+<div class="status" role="status"><div class="status-icon" aria-hidden="true">i</div><div><strong>DEMONSTRAÇÃO — SEM VALOR DOCUMENTAL</strong><span id="status">Aguardando link de compartilhamento.</span></div></div>
+<section id="dados" hidden>
+<h2 class="section-title">Dados pessoais</h2>
+<div class="head-row"><div class="photo"><img id="f-foto" alt="Foto pessoal salva neste navegador" hidden><span id="foto-aviso">Foto privada</span></div><div class="head-info"><p class="name" id="f-nome"></p><p class="sub" id="f-area-head"></p><p class="sub">Perfil pessoal autodeclarado</p><span class="badge">Dados não verificados</span></div></div>
+<table class="fields">
+<tr><th scope="row">Nome de exibição</th><td id="f-nome-2"></td></tr>
+<tr><th scope="row">CPF (parcial)</th><td class="mono" id="f-cpf"></td></tr>
+<tr><th scope="row">RG (parcial)</th><td class="mono" id="f-rg"></td></tr>
+<tr><th scope="row">Data de nascimento</th><td class="mono" id="f-nascimento"></td></tr>
+</table>
+<h2 class="section-title">Dados acadêmicos autodeclarados</h2>
+<table class="fields">
+<tr><th scope="row">Curso informado</th><td id="f-area"></td></tr>
+<tr><th scope="row">Turno informado</th><td id="f-periodo"></td></tr>
+</table>
+<h2 class="section-title">Dados da consulta</h2>
+<table class="fields">
+<tr><th scope="row">Tipo de registro</th><td>Perfil pessoal compartilhado</td></tr>
+<tr><th scope="row">Referência do perfil</th><td class="mono" id="f-referencia"></td></tr>
+<tr><th scope="row">Criado em</th><td class="mono" id="f-criado"></td></tr>
+<tr><th scope="row">Acesso</th><td class="normal">Link ou QR Code</td></tr>
+<tr><th scope="row">Data e hora da consulta</th><td class="mono" id="f-consulta"></td></tr>
+</table>
+</section>
+<div class="note"><p>Esta página exibe as informações que o proprietário autorizou compartilhar.</p><p>Não comprova identidade, matrícula, validade de documento ou vínculo institucional.</p></div>
+</main>
+<footer><p>Projeto demonstrativo independente</p><p>Sem valor documental · Dados não verificados</p></footer>
+</body>
+</html>
